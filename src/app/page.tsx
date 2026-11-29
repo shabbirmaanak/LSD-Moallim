@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import CharacterAvatar, { type CharacterState } from "@/components/CharacterAvatar";
 import WordResultCard, { type VocabularyEntry } from "@/components/WordResultCard";
+import { sampleWords } from "@/lib/vocabulary";
 
-const SAMPLE_CHIPS = ["Awareness", "Step", "Angel", "Pure", "Contentment", "Hundred"];
+const SAMPLE_CHIPS = sampleWords();
 
 type AskResponse =
   | { matched: true; entry: VocabularyEntry }
@@ -35,6 +36,7 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const notFoundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     const SpeechRecognitionCtor =
@@ -69,6 +71,8 @@ export default function Home() {
     const trimmed = rawQuery.trim();
     if (!trimmed) return;
 
+    const requestId = ++requestIdRef.current;
+
     clearNotFoundTimeout();
     setEntry(null);
     setNotFoundQuery(null);
@@ -80,17 +84,24 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: trimmed }),
       });
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
       const data: AskResponse = await response.json();
+      if (requestId !== requestIdRef.current) return;
 
       if (data.matched) {
         setEntry(data.entry);
         playAudio(data.entry.audio_url);
       } else {
-        setNotFoundQuery(data.cleaned_query);
+        setNotFoundQuery(data.cleaned_query || trimmed);
         setCharacterState("not_found");
         notFoundTimeoutRef.current = setTimeout(() => setCharacterState("idle"), 2000);
       }
     } catch {
+      if (requestId !== requestIdRef.current) return;
       setNotFoundQuery(trimmed);
       setCharacterState("not_found");
       notFoundTimeoutRef.current = setTimeout(() => setCharacterState("idle"), 2000);
@@ -145,35 +156,45 @@ export default function Home() {
     handleAsk(word);
   }
 
+  const statusMessage =
+    characterState === "not_found" && notFoundQuery
+      ? `I don't know "${notFoundQuery}" yet.`
+      : characterState === "thinking"
+        ? "Looking it up..."
+        : characterState === "listening"
+          ? "Listening..."
+          : "Ask me a word, in English or Lisan al-Dawat.";
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between gap-6 px-4 py-10 sm:py-14">
-      <div className="flex flex-col items-center gap-1 text-center">
-        <h1 className="text-lg font-semibold text-[var(--foreground)]">Lisan al-Dawat Moallim</h1>
-        <p className="text-sm text-[var(--muted)]">Ask a word, hear it spoken back</p>
+    <main className="relative flex min-h-screen flex-col items-center justify-between gap-6 overflow-hidden px-4 py-10 sm:py-14 max-w-md mx-auto">
+      <div
+        className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full animate-glow"
+        style={{ background: "rgba(212,165,58,0.2)", filter: "blur(60px)" }}
+      />
+
+      <div className="relative z-10 flex flex-col items-center gap-1 text-center">
+        <h1 className="text-lg font-medium tracking-wide text-[var(--mist)]/80">Lisan al-Dawat Moallim</h1>
+        <p className="text-[11px] text-[var(--muted)]">Ask a word, hear it spoken back</p>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
         <CharacterAvatar state={characterState} />
 
-        {entry && <WordResultCard entry={entry} onReplay={handleReplay} />}
+        <p className="min-h-[1.5rem] px-6 text-center text-[var(--muted)]">{entry ? "" : statusMessage}</p>
 
-        {characterState === "not_found" && notFoundQuery && (
-          <p className="max-w-xs text-center text-sm text-[var(--muted)]">
-            {`I don't know "${notFoundQuery}" yet.`}
-          </p>
-        )}
+        {entry && <WordResultCard entry={entry} onReplay={handleReplay} />}
       </div>
 
-      <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="relative z-10 flex w-full max-w-sm flex-col gap-4">
         <div className="flex flex-wrap justify-center gap-2">
           {SAMPLE_CHIPS.map((word) => (
             <button
               key={word}
               type="button"
               onClick={() => handleChipClick(word)}
-              className="rounded-full bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] shadow-sm transition hover:bg-[var(--accent)]/10 active:scale-95"
+              className="glass-panel rounded-full px-3 py-1.5 text-sm text-[var(--mist)]/80 transition-colors hover:bg-[var(--gilt)]/15 active:scale-95"
             >
-              {word}
+              {word.charAt(0).toUpperCase() + word.slice(1)}
             </button>
           ))}
         </div>
@@ -183,8 +204,8 @@ export default function Home() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="What is water called?"
-            className="flex-1 rounded-full bg-[var(--card)] px-4 py-3 text-sm text-[var(--foreground)] shadow-sm outline-none placeholder:text-[var(--muted)] focus:ring-2 focus:ring-[var(--accent)]/40"
+            placeholder="Type a word or question..."
+            className="glass-panel flex-1 rounded-full px-4 py-3 text-[var(--mist)] outline-none placeholder:text-[var(--mist)]/40"
           />
 
           <button
@@ -193,23 +214,10 @@ export default function Home() {
             disabled={!speechSupported}
             title={speechSupported ? "Tap to speak" : "Voice input not supported in this browser"}
             aria-label="Tap to speak"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-sm transition active:scale-95 disabled:cursor-not-allowed disabled:bg-[var(--muted)]/40"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--gilt)] text-[var(--sapphire-deep)] transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" />
-              <path d="M19 11a7 7 0 0 1-14 0" strokeLinecap="round" />
-              <path d="M12 18v3" strokeLinecap="round" />
-            </svg>
-          </button>
-
-          <button
-            type="submit"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--foreground)] text-white shadow-sm transition active:scale-95"
-            aria-label="Ask"
-          >
-            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14" strokeLinecap="round" />
-              <path d="M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor">
+              <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
             </svg>
           </button>
         </form>

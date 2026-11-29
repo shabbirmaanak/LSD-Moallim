@@ -18,40 +18,34 @@ export default function WordResultCard({ entry, onReplay }: WordResultCardProps)
   const hasExample = entry.example_sentence.trim().length > 0;
 
   return (
-    <div className="w-full max-w-sm rounded-3xl bg-[var(--card)] px-6 py-5 shadow-lg shadow-black/5 animate-card-in">
-      <p className="text-center text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
-        {entry.english_term}
-      </p>
-
-      <div className="mt-2 flex items-center justify-center gap-3">
-        <div className="text-center">
+    <div className="glass-panel w-full max-w-sm rounded-3xl px-6 py-5 shadow-2xl shadow-black/40 animate-card-in">
+      <div className="flex items-center justify-between gap-3">
+        <div>
           {entry.script_text && (
-            <p className="text-2xl leading-tight text-[var(--muted)]">{entry.script_text}</p>
+            <p className="text-2xl leading-tight text-[var(--mist)]/80 mb-1">{entry.script_text}</p>
           )}
-          <p className="text-4xl font-semibold leading-tight text-[var(--foreground)]">
-            {entry.lisan_word}
-          </p>
+          <p className="text-3xl font-semibold leading-tight text-[var(--mist)]">{entry.lisan_word}</p>
+          <p className="text-sm text-[var(--muted)] mt-1">{`for "${entry.english_term}"`}</p>
         </div>
 
         <button
           type="button"
           onClick={onReplay}
           aria-label="Replay pronunciation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/15 text-[var(--accent)] transition hover:bg-[var(--accent)]/25 active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--gilt)]/20 text-[var(--gilt)] transition-colors hover:bg-[var(--gilt)]/30 active:scale-95 border"
+          style={{ borderColor: "rgba(212,165,58,0.4)" }}
         >
-          <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M11 5 6 9H3v6h3l5 4V5Z" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M15.5 8.5a5 5 0 0 1 0 7" strokeLinecap="round" />
-            <path d="M18 6a8.5 8.5 0 0 1 0 12" strokeLinecap="round" />
+          <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor">
+            <path d="M8 5v14l11-7z" />
           </svg>
         </button>
       </div>
 
       {hasExample && (
-        <div className="mt-4 rounded-2xl bg-[var(--background)] px-4 py-3">
-          <p className="text-sm text-[var(--foreground)]">{entry.example_sentence}</p>
+        <div className="mt-4 border-t border-[var(--mist)]/15 pt-4">
+          <p className="text-[var(--mist)]/90">{entry.example_sentence}</p>
           {entry.example_meaning && (
-            <p className="mt-1 text-xs text-[var(--muted)]">{entry.example_meaning}</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">{entry.example_meaning}</p>
           )}
         </div>
       )}

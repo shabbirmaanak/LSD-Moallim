@@ -1,35 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf6f0;
-  --card: #ffffff;
-  --foreground: #2e2a26;
-  --muted: #9a8f84;
-  --accent: #c17a4f;
-  --character-face: #f3e4d3;
-  --character-outline: #d9bfa0;
-  --character-feature: #6b5847;
+  --sapphire-deep: #0b1a33;
+  --sapphire-mid: #234a86;
+  --mist: #eef4fb;
+  --gilt: #d4a53a;
+  --card: rgba(238, 244, 251, 0.06);
+  --card-border: rgba(212, 165, 58, 0.25);
+  --foreground: var(--mist);
+  --muted: rgba(238, 244, 251, 0.5);
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: var(--sapphire-deep);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 50% -10%, var(--sapphire-mid) 0%, var(--sapphire-deep) 55%, #050d1c 100%);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+.glass-panel {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
 }
 
 @keyframes breathe {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
+  50% { transform: scale(1.025); }
 }
 .animate-breathe {
-  animation: breathe 3.5s ease-in-out infinite;
+  animation: breathe 4s ease-in-out infinite;
 }
 
 @keyframes blink {
@@ -40,13 +47,17 @@ body {
   animation: blink 4.5s ease-in-out infinite;
   transform-origin: center;
 }
+.animate-blink-fast {
+  animation: blink 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 0.7; }
-  100% { transform: scale(1.25); opacity: 0; }
+  0% { transform: scale(0.75); opacity: 0.7; }
+  100% { transform: scale(1.2); opacity: 0; }
 }
 .animate-pulse-ring {
-  animation: pulse-ring 1.8s ease-out infinite;
+  animation: pulse-ring 1.6s ease-out infinite;
 }
 
 @keyframes look-around {
@@ -58,20 +69,28 @@ body {
 }
 
 @keyframes think-dots {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
 }
 .animate-think-dots {
   animation: think-dots 1.2s ease-in-out infinite;
 }
 
 @keyframes mouth-talk {
-  0%, 100% { ry: 4; }
-  50% { ry: 11; }
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.45); }
 }
 .animate-mouth-talk {
-  animation: mouth-talk 0.35s ease-in-out infinite;
+  animation: mouth-talk 0.3s ease-in-out infinite;
   transform-origin: center;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+.animate-glow {
+  animation: glow 6s ease-in-out infinite;
 }
 
 @keyframes card-in {
