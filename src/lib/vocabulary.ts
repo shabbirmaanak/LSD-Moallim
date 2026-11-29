@@ -24,18 +24,11 @@ interface VocabularyRecord {
   audioFile: string;
 }
 
-// TODO(Shabbir): this is a single guessed placeholder, not a confirmed upload.
-// Tell me the real word -> filename pairs for the 5-6 clips you put in the
-// R2 bucket (e.g. "water" -> "pani.mp3") and I'll replace this list with them.
-const VOCABULARY: VocabularyRecord[] = [
-  {
-    englishTerm: "water",
-    aliases: ["water", "pani"],
-    lisanWord: "Pani",
-    transliteration: "Pani",
-    audioFile: "pani.mp3", // UNCONFIRMED guess — verify against the actual R2 filename
-  },
-];
+// TODO(Shabbir): empty until you send the real word -> filename pairs for the
+// clips uploaded to the R2 bucket, e.g.:
+//   { englishTerm: "water", aliases: ["water", "pani"], lisanWord: "Pani",
+//     transliteration: "Pani", audioFile: "pani.mp3" },
+const VOCABULARY: VocabularyRecord[] = [];
 
 const BY_TERM = new Map<string, VocabularyRecord>();
 VOCABULARY.forEach((record, index) => {

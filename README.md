@@ -34,9 +34,8 @@ Edit the `VOCABULARY` array in `src/lib/vocabulary.ts`. Each entry needs:
 - `audioFile` — the filename of the clip in the R2 bucket (the base URL is
   already set in that file)
 
-Currently only `water` → `pani.mp3` is seeded, and it's an **unconfirmed
-guess** at the real filename — swap in the real word/filename pairs for the
-clips already uploaded to R2.
+`VOCABULARY` is currently empty — add the real word/filename pairs for the
+clips already uploaded to R2 before the app can match anything.
 
 ## Project Structure
 
